@@ -1,0 +1,21 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for roles/processes_windows
+
+# Servicio Windows Update como ejemplo
+- name: Asegurar servicios Windows
+  ansible.windows.win_service:
+    name: "{{ item.name }}"
+    state: "{{ item.state }}"
+    start_mode: "{{ item.start_mode }}"
+  loop: "{{ win_services_manage }}"
+
+# Monitoreo de procesos por CPU
+- name: Top 10 procesos por CPU
+  ansible.windows.win_shell: "Get-Process | Sort-Object CPU -Descending | Select-Object -First 10 | Format-Table -AutoSize"
+  register: win_top_cpu
+  changed_when: false
+
+- name: Mostrar procesos top CPU
+  ansible.builtin.debug:
+    var: win_top_cpu.stdout

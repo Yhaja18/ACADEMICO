@@ -1,0 +1,19 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for roles/automation_windows
+
+- name: Programar tareas en Windows
+  ansible.windows.win_scheduled_task:
+    name: "{{ item.name }}"
+    description: "Tarea programada por Ansible"
+    actions:
+      - path: "{{ item.action_path }}"
+        arguments: "{{ item.action_args }}"
+    triggers:
+      - type: "{{ item.trigger.type }}"
+        start_boundary: "{{ item.trigger.start_boundary }}"
+    username: "{{ item.user }}"
+    run_level: "{{ item.run_level }}"
+    state: present
+    enabled: yes
+  loop: "{{ win_scheduled_tasks }}"

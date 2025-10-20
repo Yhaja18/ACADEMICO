@@ -1,0 +1,28 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for roles/storage_linux
+
+- name: Crear puntos de montaje
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    mode: "0755"
+  loop: "{{ mount_points }}"
+
+- name: Asegurar /etc/fstab y montaje activo
+  ansible.builtin.mount:
+    path: "{{ item.path }}"
+    src: "{{ item.src }}"
+    fstype: "{{ item.fstype }}"
+    opts: "{{ item.opts }}"
+    state: mounted
+  loop: "{{ mount_points }}"
+
+- name: Reporte df -h
+  ansible.builtin.command: df -h
+  register: dfh
+  changed_when: false
+
+- name: Mostrar uso de disco
+  ansible.builtin.debug:
+    var: dfh.stdout_lines

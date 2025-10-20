@@ -1,0 +1,21 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for roles/users_linux
+
+- name: Gestionar usuarios locales
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    groups: "{{ item.groups | default(omit) }}"
+    state: "{{ item.state }}"
+    shell: /bin/bash
+    create_home: yes
+  loop: "{{ linux_users }}"
+
+# (Opcional) Sudo sin contraseña para labadmin
+- name: Permitir sudo sin contraseña a labadmin
+  ansible.builtin.copy:
+    dest: /etc/sudoers.d/labadmin
+    content: "labadmin ALL=(ALL) NOPASSWD:ALL\n"
+    owner: root
+    group: root
+    mode: '0440'

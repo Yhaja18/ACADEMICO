@@ -1,0 +1,14 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for roles/automation_linux
+
+- name: Configurar cron jobs (root)
+  ansible.builtin.cron:
+    name: "{{ item.name }}"
+    minute: "{{ item.minute }}"
+    hour: "{{ item.hour }}"
+    job: "{{ item.job }}"
+    user: root
+  loop: "{{ cron_jobs }}"
+
+# (Avanzado opcional) Systemd timers -> usar templates si necesitas timers .service/.timer

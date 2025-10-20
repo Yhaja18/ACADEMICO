@@ -1,0 +1,29 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for roles/users_windows
+
+
+- name: Crear/gestionar usuarios locales
+  ansible.windows.win_user:
+    name: "{{ item.name }}"
+    password: "{{ item.password }}"
+    groups: "{{ item.groups | default(['Users']) }}"
+    state: "{{ item.state }}"
+    password_never_expires: yes
+  loop: "{{ win_local_users }}"
+
+- name: Crear carpeta de datos del laboratorio
+  ansible.windows.win_file:
+    path: "C:\\LabData"
+    state: directory
+
+- name: Asignar permisos NTFS
+  ansible.windows.win_acl:
+    path: "{{ item.path }}"
+    user: "{{ item.user }}"
+    rights: "{{ item.rights }}"
+    state: "{{ item.state }}"
+    type: allow
+    inherit: ContainerInherit, ObjectInherit
+    propagation: None
+  loop: "{{ win_folders_acl }}"

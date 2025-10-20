@@ -1,0 +1,24 @@
+# Paquetes / utilitarios (ejemplo 7zip silent)
+win_common_packages:
+  - { name: "7zip", source: "https://www.7-zip.org/a/7z2301-x64.exe", arguments: "/S" }
+
+# Usuarios Windows
+win_local_users:
+  - { name: "labuser", password: "P@ssw0rd123!", groups: ["Users"], state: "present" }
+
+# Programador de tareas
+win_scheduled_tasks:
+  - name: "LimpiezaTemp"
+    action_path: "powershell.exe"
+    action_args: "-NoProfile -WindowStyle Hidden -Command \"Remove-Item -Recurse -Force C:\\Windows\\Temp\\*; Remove-Item -Recurse -Force $env:TEMP\\*\""
+    trigger: { type: daily, start_boundary: "2025-10-20T02:00:00" }
+    user: "SYSTEM"
+    run_level: "highest"
+
+# Servicios a gestionar
+win_services_manage:
+  - { name: "wuauserv", state: "running", start_mode: "auto" }
+
+# Permisos NTFS en carpeta de datos
+win_folders_acl:
+  - { path: "C:\\LabData", user: "labuser", rights: "FullControl", state: "present" }

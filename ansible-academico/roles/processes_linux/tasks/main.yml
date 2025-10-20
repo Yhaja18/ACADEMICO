@@ -1,0 +1,43 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for roles/processes_linux
+
+
+# Asegurar paquetes base
+- name: Actualizar cache APT
+  ansible.builtin.apt:
+    update_cache: yes
+    cache_valid_time: 3600
+
+- name: Instalar paquetes base
+  ansible.builtin.apt:
+    name: "{{ common_packages }}"
+    state: present
+
+# Gestionar servicios con systemd
+- name: Asegurar servicios activos y habilitados
+  ansible.builtin.systemd:
+    name: "{{ item.name }}"
+    state: "{{ item.state }}"
+    enabled: "{{ item.enabled }}"
+  loop: "{{ services_manage }}"
+
+# Monitoreo rápido (ps/top)
+- name: Top 5 procesos por memoria
+  ansible.builtin.shell: "ps aux --sort=-%mem | head -n 6"
+  register: linux_top_mem
+  changed_when: false
+
+- name: Mostrar procesos top memoria
+  ansible.builtin.debug:
+    var: linux_top_mem.stdout_lines
+
+# Logs recientes (journalctl)
+- name: Últimas 100 líneas de logs del sistema
+  ansible.builtin.command: journalctl -n 100 --no-pager
+  register: journal_tail
+  changed_when: false
+
+- name: Mostrar logs recientes
+  ansible.builtin.debug:
+    var: journal_tail.stdout_lines

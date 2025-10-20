@@ -1,0 +1,18 @@
+---
+- name: Configuración Ubuntu LTS Server
+  hosts: ubuntu_servers
+  gather_facts: yes
+  roles:
+    - processes_linux
+    - users_linux
+    - automation_linux
+    - storage_linux
+
+- name: Configuración Windows 11 (Laboratorio Académico)
+  hosts: win_clients
+  gather_facts: yes
+  roles:
+    - processes_windows
+    - users_windows
+    - automation_windows
+    - storage_windows

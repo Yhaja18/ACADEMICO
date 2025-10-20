@@ -1,0 +1,28 @@
+# Paquetes base
+common_packages:
+  - htop
+  - vim
+  - curl
+  - git
+  - net-tools
+  - unzip
+
+# Usuarios Linux
+linux_users:
+  - { name: "labadmin", groups: "sudo", state: "present" }
+  - { name: "soporte", groups: "sudo", state: "present" }
+
+# Servicios a gestionar (systemd)
+services_manage:
+  - { name: "ssh", state: "started", enabled: true }
+
+# Cron jobs (root)
+cron_jobs:
+  - name: "Backup diario /var/www"
+    minute: "0"
+    hour: "2"
+    job: "tar -czf /backup/www-$(date +\\%F).tgz /var/www >/dev/null 2>&1"
+
+# Montajes (debe existir el disco/partición y FS)
+mount_points:
+  - { src: "/dev/sdb1", path: "/data", fstype: "ext4", opts: "defaults" }

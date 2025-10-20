@@ -1,0 +1,22 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for roles/storage_windows
+
+- name: Obtener facts de discos
+  ansible.windows.win_disk_facts:
+
+- name: Mostrar discos/volúmenes
+  ansible.builtin.debug:
+    var: ansible_facts.disks
+
+# Crear carpeta de datos en D: si existe
+- name: Verificar D:\
+  ansible.windows.win_stat:
+    path: "D:\\"
+  register: diskD
+
+- name: Asegurar D:\LabData
+  ansible.windows.win_file:
+    path: "D:\\LabData"
+    state: directory
+  when: diskD.stat.exists
